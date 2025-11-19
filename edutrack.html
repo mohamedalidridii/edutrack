@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #14b8a6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: #1e293b;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            padding: 2rem 1rem;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .user-profile {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+            margin-top: auto;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .user-details h4 {
+            color: var(--dark);
+            margin-bottom: 0.2rem;
+            font-size: 0.95rem;
+        }
+
+        .user-details p {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .main {
+            margin-left: 280px;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: var(--dark);
+            font-size: 2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-icon {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .btn-icon:hover {
+            background: var(--light);
+            border-color: var(--primary);
+        }
+
+        .tabs-container {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1.2rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border-bottom: 3px solid transparent;
+            min-width: 150px;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+            background: var(--light);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .tabs-content {
+            padding: 2rem;
+            min-height: 600px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.primary {
+            background: rgba(99, 102, 241, 0.15);
+        }
+
+        .stat-icon.success {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .stat-icon.warning {
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .stat-icon.danger {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .course-item {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: var(--light);
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .course-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .course-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .course-percent {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+        }
+
+        .exercise-item {
+            padding: 1.5rem;
+            background: var(--light);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .exercise-item:hover {
+            border-color: var(--primary);
+        }
+
+        .exercise-info h3 {
+            color: var(--dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .exercise-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .exercise-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .status-done {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .achievement-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(20, 184, 166, 0.1));
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .achievement-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .achievement-name {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .achievement-date {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .message-item {
+            padding: 1.5rem;
+            background: var(--light);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .message-item:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .message-sender {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .message-date {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .message-text {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .settings-group {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .settings-group h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+        }
+
+        .setting-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: #cbd5e1;
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-dot {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active .toggle-dot {
+            left: 24px;
+        }
+
+        .btn-save {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .chart-placeholder {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            color: var(--gray);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 3rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.exercise {
+            background: rgba(99, 102, 241, 0.15);
+        }
+
+        .activity-content h4 {
+            color: var(--dark);
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .activity-content p {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .activity-time {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 1rem 0.5rem;
+            }
+
+            .sidebar-logo span,
+            .user-profile {
+                display: none;
+            }
+
+            .main {
+                margin-left: 70px;
+                padding: 1rem;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-btn {
+                min-width: 80px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+    <script>
+        function switchTab(tabName) {
+            // Hide all tab panes
+            const panes = document.querySelectorAll('.tab-pane');
+            panes.forEach(pane => pane.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab
+            const selectedPane = document.getElementById(tabName);
+            if (selectedPane) {
+                selectedPane.classList.add('active');
+            }
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+    </script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">📊</div>
+            <span>EduTrack</span>
+        </div>
+        <div class="user-profile">
+            <div class="user-info">
+                <div class="avatar">A</div>
+                <div class="user-details">
+                    <h4>Ahmed Ben Ali</h4>
+                    <p>Élève - 3ème Année</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="header">
+            <h1>Bienvenue Ahmed! 👋</h1>
+            <div class="header-actions">
+                <button class="btn-icon">🔔</button>
+                <button class="btn-icon">🔍</button>
+            </div>
+        </div>
+
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Tableau de Bord</button>
+                <button class="tab-btn" onclick="switchTab('courses')">📚 Mes Cours</button>
+                <button class="tab-btn" onclick="switchTab('exercises')">✏️ Exercices</button>
+                <button class="tab-btn" onclick="switchTab('achievements')">🏆 Réalisations</button>
+                <button class="tab-btn" onclick="switchTab('statistics')">📈 Statistiques</button>
+                <button class="tab-btn" onclick="switchTab('messages')">💬 Messages</button>
+                <button class="tab-btn" onclick="switchTab('settings')">⚙️ Paramètres</button>
+            </div>
+
+            <div class="tabs-content">
+                <div id="dashboard" class="tab-pane active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">📊</div>
+                            <div class="stat-label">Progression Générale</div>
+                            <div class="stat-value">72%</div>
+                            <div class="stat-change">↑ +12% cette semaine</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon success">✅</div>
+                            <div class="stat-label">Exercices Complétés</div>
+                            <div class="stat-value">145</div>
+                            <div class="stat-change">↑ +8 cette semaine</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon warning">🔥</div>
+                            <div class="stat-label">Série Active</div>
+                            <div class="stat-value">15 jours</div>
+                            <div class="stat-change">Continuez! 🎯</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon danger">⚠️</div>
+                            <div class="stat-label">À Améliorer</div>
+                            <div class="stat-value">3</div>
+                            <div class="stat-change">Points faibles</div>
+                        </div>
+                    </div>
+                    <div class="content-grid">
+                        <div class="card">
+                            <div class="card-title">Ma Progression par Matière</div>
+                            <div class="course-item">
+                                <div class="course-header">
+                                    <span class="course-name">Mathématiques</span>
+                                    <span class="course-percent">85%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 85%;"></div>
+                                </div>
+                            </div>
+                            <div class="course-item">
+                                <div class="course-header">
+                                    <span class="course-name">Français</span>
+                                    <span class="course-percent">72%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 72%;"></div>
+                                </div>
+                            </div>
+                            <div class="course-item">
+                                <div class="course-header">
+                                    <span class="course-name">Sciences</span>
+                                    <span class="course-percent">68%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 68%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">Activité Récente</div>
+                            <div class="activity-item">
+                                <div class="activity-icon exercise">✏️</div>
+                                <div class="activity-content">
+                                    <h4>Exercice Complété</h4>
+                                    <p>Problème de Géométrie</p>
+                                    <div class="activity-time">Il y a 2 heures</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon exercise">🏆</div>
+                                <div class="activity-content">
+                                    <h4>Badge Débloqué</h4>
+                                    <p>Maître des Maths</p>
+                                    <div class="activity-time">Hier</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="courses" class="tab-pane">
+                    <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Mes Cours</h2>
+                    <div class="course-item">
+                        <div class="course-header">
+                            <span class="course-name">📐 Géométrie Avancée</span>
+                            <span class="course-percent">85%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%;"></div>
+                        </div>
+                        <div class="course-meta" style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray); margin-top: 0.5rem;">
+                            <span>12 chapitres complétés</span>
+                            <span>Vous suivez ce cours</span>
+                        </div>
+                    </div>
+                    <div class="course-item">
+                        <div class="course-header">
+                            <span class="course-name">📖 Littérature Française</span>
+                            <span class="course-percent">72%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 72%;"></div>
+                        </div>
+                        <div class="course-meta" style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray); margin-top: 0.5rem;">
+                            <span>10 chapitres complétés</span>
+                            <span>En cours</span>
+                        </div>
+                    </div>
+                    <div class="course-item">
+                        <div class="course-header">
+                            <span class="course-name">🔬 Biologie Générale</span>
+                            <span class="course-percent">91%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 91%;"></div>
+                        </div>
+                        <div class="course-meta" style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray); margin-top: 0.5rem;">
+                            <span>15 chapitres complétés</span>
+                            <span>Bientôt terminé!</span>
+                        </div>
+                    </div>
+                    <div class="course-item">
+                        <div class="course-header">
+                            <span class="course-name">🌍 Géographie Politique</span>
+                            <span class="course-percent">56%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 56%;"></div>
+                        </div>
+                        <div class="course-meta" style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray); margin-top: 0.5rem;">
+                            <span>8 chapitres complétés</span>
+                            <span>À continuer</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="exercises" class="tab-pane">
+                    <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Mes Exercices</h2>
+                    <div class="exercise-item">
+                        <div class="exercise-info">
+                            <h3>Problème de Trigonométrie #5</h3>
+                            <p>Mathématiques - Niveau 3</p>
+                        </div>
+                        <div class="exercise-status status-done">✓ Complété</div>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-info">
+                            <h3>Conjugaison du Passé Composé</h3>
+                            <p>Français - Niveau 2</p>
+                        </div>
+                        <div class="exercise-status status-pending">En cours</div>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-info">
+                            <h3>Cycle de l'Eau</h3>
+                            <p>Sciences - Niveau 1</p>
+                        </div>
+                        <div class="exercise-status status-done">✓ Complété</div>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-info">
+                            <h3>Équations Algébriques</h3>
+                            <p>Mathématiques - Niveau 4</p>
+                        </div>
+                        <div class="exercise-status status-pending">À commencer</div>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-info">
+                            <h3>Analyse de Poésie</h3>
+                            <p>Français - Niveau 3</p>
+                        </div>
+                        <div class="exercise-status status-done">✓ Complété</div>
+                    </div>
+                </div>
+
+                <div id="achievements" class="tab-pane">
+                    <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Mes Réalisations</h2>
+                    <div class="achievement-grid">
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🏆</div>
+                            <div class="achievement-name">Maître des Maths</div>
+                            <div class="achievement-date">Déverrouillé hier</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🌟</div>
+                            <div class="achievement-name">Lecteur Assidu</div>
+                            <div class="achievement-date">Il y a 7 jours</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🔥</div>
+                            <div class="achievement-name">En Feu!</div>
+                            <div class="achievement-date">Série 15 jours</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🚀</div>
+                            <div class="achievement-name">Démarrage Express</div>
+                            <div class="achievement-date">Il y a 3 jours</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">💡</div>
+                            <div class="achievement-name">Penseur Créatif</div>
+                            <div class="achievement-date">Il y a 1 semaine</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🎯</div>
+                            <div class="achievement-name">Objectif Atteint</div>
+                            <div class="achievement-date">Il y a 2 semaines</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">💪</div>
+                            <div class="achievement-name">Persévérant</div>
+                            <div class="achievement-date">30 jours de suite</div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🎓</div>
+                            <div class="achievement-name">Diplôme Premier Cours</div>
+                            <div class="achievement-date">Il y a 3 semaines</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="statistics" class="tab-pane">
+                    <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Mes Statistiques</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">📚</div>
+                            <div class="stat-label">Heures d'Étude</div>
+                            <div class="stat-value">127h</div>
+                            <div class="stat-change">↑ +12h cette semaine</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon success">⭐</div>
+                            <div class="stat-label">Score Moyen</div>
+                            <div class="stat-value">82%</div>
+                            <div class="stat-change">↑ +3% ce mois-ci</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon warning">📝</div>
+                            <div class="stat-label">Devoirs Rendus</div>
+                            <div class="stat-value">42/45</div>
+                            <div class="stat-change">93% de taux</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon danger">⏰</div>
+                            <div class="stat-label">Temps Moyen/Exercice</div>
+                            <div class="stat-value">12 min</div>
+                            <div class="stat-change">Optimisé</div>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-top: 1.5rem;">
+                        <div class="card-title">Meilleurs Sujets</div>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-weight: 600;">Mathématiques</span>
+                                <span style="color: var(--success); font-weight: 600;">85%</span>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-weight: 600;">Arabe</span>
+                                <span style="color: var(--success); font-weight: 600;">91%</span>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-weight: 600;">Sciences</span>
+                                <span style="color: var(--warning); font-weight: 600;">68%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="messages" class="tab-pane">
+                    <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Messages</h2>
+                    <div class="message-item">
+                        <div class="message-header">
+                            <span class="message-sender">👨‍🏫 Mme Fatima Sâmit (Mathématiques)</span>
+                            <span class="message-date">Aujourd'hui 14:30</span>
+                        </div>
+                        <div class="message-text">Très bien Ahmed! Tes progrès en géométrie sont remarquables. Continue à travailler les exercices sur les angles. À bientôt! 🌟</div>
+                    </div>
+                    <div class="message-item">
+                        <div class="message-header">
+                            <span class="message-sender">👩‍🏫 M. Ali Khaled (Français)</span>
+                            <span class="message-date">Hier 10:15</span>
+                        </div>
+                        <div class="message-text">Ahmed, j'ai lu ta rédaction sur "Les Misérables". Très intéressant! Travaille un peu plus la structure des paragraphes.</div>
+                    </div>
+                    <div class="message-item">
+                        <div class="message-header">
+                            <span class="message-sender">👨 Père</span>
+                            <span class="message-date">Samedi 18:00</span>
+                        </div>
+                        <div class="message-text">Bravo pour ta progression en sciences! Les efforts paient. On est fiers de toi. Continuons ensemble! 💪</div>
+                    </div>
+                    <div class="message-item">
+                        <div class="message-header">
+                            <span class="message-sender">🤖 Système EduTrack</span>
+                            <span class="message-date">Jeudi 09:00</span>
+                        </div>
+                        <div class="message-text">Vous avez 3 nouveaux exercices à faire avant vendredi. Rendez-vous rapide pour garder votre série active! 🔥</div>
+                    </div>
+                </div>
+
+                <div id="settings" class="tab-pane">
+                    <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Paramètres</h2>
+                    
+                    <div class="settings-group">
+                        <h3>Profil</h3>
+                        <div class="setting-item">
+                            <div>
+                                <div class="setting-label">Nom Complet</div>
+                                <div style="color: var(--gray); font-size: 0.9rem; margin-top: 0.3rem;">Ahmed Ben Ali</div>
+                            </div>
+                            <button class="btn-save" style="margin-top: 0;">✏️ Modifier</button>
+                        </div>
+                        <div class="setting-item">
+                            <div>
+                                <div class="setting-label">Email</div>
+                                <div style="color: var(--gray); font-size: 0.9rem; margin-top: 0.3rem;">ahmed.benali@example.com</div>
+                            </div>
+                            <button class="btn-save" style="margin-top: 0;">✏️ Modifier</button>
+                        </div>
+                        <div class="setting-item">
+                            <div>
+                                <div class="setting-label">Classe</div>
+                                <div style="color: var(--gray); font-size: 0.9rem; margin-top: 0.3rem;">3ème Année - Niveau Secondaire</div>
+                            </div>
+                            <button class="btn-save" style="margin-top: 0;">✏️ Modifier</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Notifications</h3>
+                        <div class="setting-item">
+                            <span class="setting-label">Notifications par Email</span>
+                            <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                                <div class="toggle-dot"></div>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <span class="setting-label">Rappels d'Exercices</span>
+                            <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                                <div class="toggle-dot"></div>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <span class="setting-label">Alertes de Progression</span>
+                            <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                                <div class="toggle-dot"></div>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <span class="setting-label">Rapport Hebdomadaire</span>
+                            <div class="toggle-switch" onclick="this.classList.toggle('active')">
+                                <div class="toggle-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Préférences</h3>
+                        <div class="setting-item">
+                            <span class="setting-label">Langue</span>
+                            <select style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #e2e8f0; cursor: pointer;">
+                                <option>Français</option>
+                                <option>العربية</option>
+                                <option>English</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <span class="setting-label">Thème</span>
+                            <select style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #e2e8f0; cursor: pointer;">
+                                <option>Clair</option>
+                                <option>Sombre</option>
+                                <option>Auto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Sécurité</h3>
+                        <div class="setting-item">
+                            <span class="setting-label">Changer le Mot de Passe</span>
+                            <button class="btn-save" style="margin-top: 0;">🔒 Changer</button>
+                        </div>
+                        <div class="setting-item">
+                            <span class="setting-label">Authentification à Deux Facteurs</span>
+                            <div class="toggle-switch" onclick="this.classList.toggle('active')">
+                                <div class="toggle-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-save">💾 Enregistrer les Modifications</button>
+                </div>
